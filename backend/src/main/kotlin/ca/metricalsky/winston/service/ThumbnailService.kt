@@ -3,6 +3,8 @@ package ca.metricalsky.winston.service
 import ca.metricalsky.winston.database.entity.ThumbnailEntity
 import ca.metricalsky.winston.database.repository.ThumbnailRepository
 import ca.metricalsky.winston.database.view.ThumbnailLookupView
+import ca.metricalsky.winston.exception.ErrorCode
+import ca.metricalsky.winston.exception.WinstonException
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
@@ -22,14 +24,23 @@ class ThumbnailService(
 
     private val log = KotlinLogging.logger {}
 
-    fun getChannelThumbnail(channelId: String) =
-        getOrFetchThumbnail(channelId, thumbnailRepository.lookupByChannelId(channelId))
+    fun getChannelThumbnail(channelId: String): ByteArray {
+        val lookup = thumbnailRepository.lookupByChannelId(channelId)
+            ?: throw WinstonException(ErrorCode.CHANNEL_NOT_FOUND)
+        return getOrFetchThumbnail(channelId, lookup)
+    }
 
-    fun getVideoThumbnail(videoId: String) =
-        getOrFetchThumbnail(videoId, thumbnailRepository.lookupByVideoId(videoId))
+    fun getVideoThumbnail(videoId: String): ByteArray {
+        val lookup = thumbnailRepository.lookupByVideoId(videoId)
+            ?: throw WinstonException(ErrorCode.VIDEO_NOT_FOUND)
+        return getOrFetchThumbnail(videoId, lookup)
+    }
 
-    fun getAuthorThumbnail(authorId: String) =
-        getOrFetchThumbnail(authorId, thumbnailRepository.lookupByAuthorId(authorId))
+    fun getAuthorThumbnail(authorId: String): ByteArray {
+        val lookup = thumbnailRepository.lookupByAuthorId(authorId)
+            ?: throw WinstonException(ErrorCode.AUTHOR_NOT_FOUND)
+        return getOrFetchThumbnail(authorId, lookup)
+    }
 
     private fun getOrFetchThumbnail(id: String, lookup: ThumbnailLookupView): ByteArray {
         val cachedThumbnail = lookup.getThumbnail()
