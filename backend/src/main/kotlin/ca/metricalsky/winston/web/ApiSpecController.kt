@@ -1,24 +1,21 @@
-package ca.metricalsky.winston.web;
+package ca.metricalsky.winston.web
 
-import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
+import jakarta.servlet.http.HttpServletRequest
+import org.springframework.stereotype.Controller
+import org.springframework.web.bind.annotation.GetMapping
 
 @Controller
-public class ApiSpecController {
+class ApiSpecController {
 
     @GetMapping("/api/spec/**")
-    public String getApiSpec(HttpServletRequest request) {
-        var specPath = request.getRequestURI().split(request.getContextPath() + "/api/spec/");
-        if (specPath.length <= 1 || specPath[1].isEmpty()) {
-            return "/spec/openapi.yaml";
-        } else {
-            return "/spec/" + specPath[1];
+    fun getApiSpec(request: HttpServletRequest): String {
+        val specPath = request.requestURI.split("${request.contextPath}/api/spec/")
+        return when {
+            specPath.size <= 1 || specPath[1].isEmpty() -> "/spec/openapi.yaml"
+            else -> "/spec/" + specPath[1]
         }
     }
 
-    @GetMapping("/api/docs")
-    public String getApiDocs() {
-        return "/docs/index.html";
-    }
+    @get:GetMapping("/api/docs")
+    val apiDocs = "/docs/index.html"
 }
