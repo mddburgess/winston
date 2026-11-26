@@ -1,13 +1,8 @@
-package ca.metricalsky.winston.filters;
+package ca.metricalsky.winston.filters
 
-import org.springframework.core.Ordered;
+import org.springframework.core.Ordered
 
-final class Filters {
-
-    static final int REQUEST_ID = Ordered.HIGHEST_PRECEDENCE;
-    static final int CLACKS_OVERHEAD = REQUEST_ID + 1;
-
-    private Filters() {
-
-    }
+object Filters {
+    const val REQUEST_ID = Ordered.HIGHEST_PRECEDENCE
+    const val CLACKS_OVERHEAD = REQUEST_ID + 1
 }

@@ -1,25 +1,22 @@
-package ca.metricalsky.winston.filters;
+package ca.metricalsky.winston.filters
 
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.core.annotation.Order;
-import org.springframework.stereotype.Component;
-import org.springframework.web.filter.OncePerRequestFilter;
-
-import java.io.IOException;
+import jakarta.servlet.FilterChain
+import jakarta.servlet.http.HttpServletRequest
+import jakarta.servlet.http.HttpServletResponse
+import org.springframework.core.annotation.Order
+import org.springframework.stereotype.Component
+import org.springframework.web.filter.OncePerRequestFilter
 
 @Component
 @Order(Filters.CLACKS_OVERHEAD)
-public class ClacksOverheadFilter extends OncePerRequestFilter {
+class ClacksOverheadFilter : OncePerRequestFilter() {
 
-    private static final String X_CLACKS_OVERHEAD = "X-Clacks-Overhead";
-
-    @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
-            throws ServletException, IOException {
-        response.addHeader(X_CLACKS_OVERHEAD, "GNU Terry Pratchett");
-        filterChain.doFilter(request, response);
+    override fun doFilterInternal(
+        request: HttpServletRequest,
+        response: HttpServletResponse,
+        filterChain: FilterChain,
+    ) {
+        response.addHeader("X-Clacks-Overhead", "GNU Terry Pratchett")
+        filterChain.doFilter(request, response)
     }
 }
