@@ -20,7 +20,7 @@ public class FetchActionHandler<T> {
     public void fetch(PullOperationContext operationContext) {
         try {
             var fetchResult = fetchInternal(operationContext.getNextAction());
-            operationContext.setResults(fetchResult.items());
+            operationContext.addResults(fetchResult.items());
             operationContext.setNextAction(fetchResult.nextFetchAction());
             eventPublisherService.publishEvent(operationContext, null);
         } catch (PublisherException ex) {

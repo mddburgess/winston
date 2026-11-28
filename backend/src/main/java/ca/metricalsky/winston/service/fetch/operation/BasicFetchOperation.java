@@ -13,10 +13,8 @@ public class BasicFetchOperation<T> implements FetchOperation<T> {
 
     @Override
     public void fetch(FetchOperationEntity fetchOperation) {
-        var operationContext = PullOperationContext.builder()
-                .operation(fetchOperation)
-                .nextAction(getFirstFetchAction(fetchOperation))
-                .build();
+        var operationContext = new PullOperationContext(
+                fetchOperation, getFirstFetchAction(fetchOperation), 0, null);
 
         while (operationContext.hasNextAction()) {
             fetchActionHandler.fetch(operationContext);

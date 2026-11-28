@@ -1,27 +1,21 @@
-package ca.metricalsky.winston.domain;
+package ca.metricalsky.winston.domain
 
-import ca.metricalsky.winston.database.entity.fetch.FetchActionEntity;
-import ca.metricalsky.winston.database.entity.fetch.FetchOperationEntity;
-import lombok.Builder;
-import lombok.Data;
+import ca.metricalsky.winston.database.entity.fetch.FetchActionEntity
+import ca.metricalsky.winston.database.entity.fetch.FetchOperationEntity
 
-import java.util.List;
 
-@Data
-@Builder
-public class PullOperationContext {
-
-    private FetchOperationEntity operation;
-    private FetchActionEntity nextAction;
-    private int totalCount;
-    private List results;
-
-    public void setResults(List results) {
-        this.results = results;
-        this.totalCount += results != null ? results.size() : 0;
+class PullOperationContext(
+    val operation: FetchOperationEntity? = null,
+    var nextAction: FetchActionEntity? = null,
+    var totalCount: Int = 0,
+    var results: List<*>? = null,
+) {
+    fun addResults(results: List<*>?) {
+        this.results = results
+        this.totalCount += results?.size ?: 0
     }
 
-    public boolean hasNextAction() {
-        return nextAction != null;
+    fun hasNextAction(): Boolean {
+        return nextAction != null
     }
 }
