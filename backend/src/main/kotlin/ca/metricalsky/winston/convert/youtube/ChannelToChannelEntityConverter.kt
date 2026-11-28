@@ -2,16 +2,11 @@ package ca.metricalsky.winston.convert.youtube
 
 import ca.metricalsky.winston.database.entity.channel.ChannelEntity
 import com.google.api.services.youtube.model.Channel
-import org.springframework.context.annotation.Lazy
-import org.springframework.core.convert.ConversionService
 import org.springframework.core.convert.converter.Converter
 import org.springframework.stereotype.Component
-import java.time.OffsetDateTime
 
 @Component
-class ChannelToChannelEntityConverter(
-    @Lazy private val conversionService: ConversionService,
-): Converter<Channel, ChannelEntity> {
+class ChannelToChannelEntityConverter : Converter<Channel, ChannelEntity> {
 
     private val keywordRegex = Regex("\".+?\"|[^ ]+")
 
@@ -25,7 +20,7 @@ class ChannelToChannelEntityConverter(
         videoCount = source.statistics?.videoCount?.toLong(),
         viewCount = source.statistics?.viewCount?.toLong(),
         subscriberCount = source.statistics?.subscriberCount?.toLong(),
-        publishedAt = conversionService.convert(source.snippet?.publishedAt, OffsetDateTime::class.java),
+        publishedAt = source.snippet?.publishedAt?.toOffsetDateTime(),
         topics = source.topicDetails?.topicCategories.orEmpty().toMutableSet(),
         keywords = convertKeywords(source.brandingSettings?.channel?.keywords),
     )
