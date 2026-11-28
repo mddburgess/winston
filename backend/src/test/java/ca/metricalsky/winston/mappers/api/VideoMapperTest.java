@@ -118,7 +118,7 @@ class VideoMapperTest {
     }
 
     private static VideoEntity buildVideoEntity() {
-        var videoId = faker.youtube().videoId();
+        var videoId = faker.youtube().video().id();
         var videoCommentsEntity = new VideoCommentsEntity(videoId, CommentStatus.ENABLED, 1, 2, 3);
         var videoEntity = new VideoEntity();
         videoEntity.setId(videoId);

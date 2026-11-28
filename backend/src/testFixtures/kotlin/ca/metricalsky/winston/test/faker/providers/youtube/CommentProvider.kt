@@ -20,7 +20,7 @@ class CommentProvider(faker: WinstonFaker) : AbstractProvider<WinstonFaker>(fake
     fun completeComment() = Comment().apply {
         id = id()
         snippet = CommentSnippet().apply {
-            videoId = faker.youtube().videoId()
+            videoId = faker.youtube().video().id()
             textDisplay = faker.lorem().sentence()
             textOriginal = faker.lorem().sentence()
             authorDisplayName = faker.youtube().channel().handle()

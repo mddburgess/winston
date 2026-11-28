@@ -18,7 +18,7 @@ public class ActivityProvider
     }
 
     public Activity upload() {
-        var videoId = faker.youtube().videoId();
+        var videoId = faker.youtube().video().id();
 
         var upload = new ActivityContentDetailsUpload();
         upload.setVideoId(videoId);

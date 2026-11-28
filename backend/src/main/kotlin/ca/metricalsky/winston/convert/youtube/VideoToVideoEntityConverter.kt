@@ -16,16 +16,18 @@ import org.springframework.stereotype.Component
 @Component
 class VideoToVideoEntityConverter : Converter<Video, VideoEntity> {
 
-    override fun convert(source: Video) = VideoEntity(
-        id = source.id,
-        channelId = source.snippet?.channelId,
-        title = source.snippet?.title,
-        description = source.snippet?.description,
-        thumbnailUrl = source.snippet?.thumbnails?.high?.url,
-        publishedAt = source.snippet?.publishedAt?.toOffsetDateTime(),
-    ).apply {
-        details = source.details
-    }
+    override fun convert(source: Video) = source.toVideoEntity()
+}
+
+fun Video.toVideoEntity() = VideoEntity(
+    id = id,
+    channelId = snippet?.channelId,
+    title = snippet?.title,
+    description = snippet?.description,
+    thumbnailUrl = snippet?.thumbnails?.high?.url,
+    publishedAt = snippet?.publishedAt?.toOffsetDateTime(),
+).also {
+    it.details = details
 }
 
 private val Video.details: VideoDetailsEntity
@@ -46,7 +48,7 @@ private val Video.details: VideoDetailsEntity
         liveStreamedAt = liveStreamingDetails?.actualStartTime?.toOffsetDateTime(),
         viewCount = statistics?.viewCount?.longValueExact(),
         likeCount = statistics?.likeCount?.longValueExact(),
-        commentCount = statistics.commentCount?.longValueExact(),
+        commentCount = statistics?.commentCount?.longValueExact(),
     )
 
 private val Video.restrictions: MutableList<VideoRestrictionEntity>
