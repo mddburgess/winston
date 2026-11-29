@@ -20,32 +20,32 @@ class FetchOperationEntityToPullOperationConverter : Converter<FetchOperationEnt
 }
 
 fun FetchOperationEntity.toPullOperation() = when (operationType) {
-    CHANNELS -> convertChannel(this)
-    VIDEOS -> convertVideos(this)
-    COMMENTS -> convertComments(this)
-    REPLIES -> convertReplies(this)
+    CHANNELS -> toPullChannelOperation(this)
+    VIDEOS -> toPullVideosOperation(this)
+    COMMENTS -> toPullCommentsOperation(this)
+    REPLIES -> toPullRepliesOperation(this)
 }
 
-private fun convertChannel(source: FetchOperationEntity) = PullChannelOperation().apply {
+private fun toPullChannelOperation(source: FetchOperationEntity) = PullChannelOperation().apply {
     commonProperties(source)
     pull = "channel"
     channelHandle = source.objectId
 }
 
-private fun convertVideos(source: FetchOperationEntity) = PullVideosOperation().apply {
+private fun toPullVideosOperation(source: FetchOperationEntity) = PullVideosOperation().apply {
     commonProperties(source)
     pull = "videos"
     channelHandle = source.objectId
     range = source.mode?.let { PullVideosOperation.RangeEnum.valueOf(it) }
 }
 
-private fun convertComments(source: FetchOperationEntity) = PullCommentsOperation().apply {
+private fun toPullCommentsOperation(source: FetchOperationEntity) = PullCommentsOperation().apply {
     commonProperties(source)
     pull = "comments"
     videoId = source.objectId
 }
 
-private fun convertReplies(source: FetchOperationEntity) = PullRepliesOperation().apply {
+private fun toPullRepliesOperation(source: FetchOperationEntity) = PullRepliesOperation().apply {
     commonProperties(source)
     pull = "replies"
     when (source.mode) {
