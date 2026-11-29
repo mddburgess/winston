@@ -1,4 +1,4 @@
-package ca.metricalsky.winston.convert.api
+package ca.metricalsky.winston.convert.api.authors
 
 import ca.metricalsky.winston.api.model.AuthorVideo
 import ca.metricalsky.winston.database.view.AuthorVideoView

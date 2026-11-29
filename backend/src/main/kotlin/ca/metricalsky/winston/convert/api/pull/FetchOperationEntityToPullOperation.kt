@@ -1,4 +1,4 @@
-package ca.metricalsky.winston.convert.api
+package ca.metricalsky.winston.convert.api.pull
 
 import ca.metricalsky.winston.api.model.PullChannelOperation
 import ca.metricalsky.winston.api.model.PullCommentsOperation

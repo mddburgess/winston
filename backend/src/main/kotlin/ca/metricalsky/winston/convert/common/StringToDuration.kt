@@ -1,4 +1,4 @@
-package ca.metricalsky.winston.convert.youtube
+package ca.metricalsky.winston.convert.common
 
 import java.time.Duration
 

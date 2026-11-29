@@ -1,5 +1,6 @@
 package ca.metricalsky.winston.convert.youtube
 
+import ca.metricalsky.winston.convert.common.toDuration
 import ca.metricalsky.winston.database.entity.video.VideoContentRatingEntity
 import ca.metricalsky.winston.database.entity.video.VideoDetailsEntity
 import ca.metricalsky.winston.database.entity.video.VideoDetailsEntity.Visibility

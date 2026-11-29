@@ -1,5 +1,6 @@
 package ca.metricalsky.winston.convert.api
 
+import ca.metricalsky.winston.convert.api.authors.toAuthorVideo
 import ca.metricalsky.winston.database.view.AuthorVideoView
 import ca.metricalsky.winston.test.faker.WinstonFaker
 import io.kotest.core.spec.style.WordSpec
