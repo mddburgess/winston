@@ -1,5 +1,6 @@
 package ca.metricalsky.winston.service
 
+import ca.metricalsky.winston.client.ThumbnailClient
 import ca.metricalsky.winston.database.entity.ThumbnailEntity
 import ca.metricalsky.winston.database.repository.ThumbnailRepository
 import ca.metricalsky.winston.database.view.ThumbnailLookupView
@@ -9,16 +10,10 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.web.server.ResponseStatusException
-import java.awt.image.BufferedImage
-import java.io.ByteArrayOutputStream
-import java.io.IOException
-import java.net.MalformedURLException
-import java.net.URI
-import java.net.URL
-import javax.imageio.ImageIO
 
 @Service
 class ThumbnailService(
+    private val thumbnailClient: ThumbnailClient,
     private val thumbnailRepository: ThumbnailRepository,
 ) {
 
@@ -64,35 +59,7 @@ class ThumbnailService(
     }
 
     private fun fetchAndSaveThumbnail(id: String, thumbnailUrl: String) =
-        fetchThumbnailFromUrl(id, thumbnailUrl)?.also {
+        thumbnailClient.getThumbnailFromUrl(thumbnailUrl)?.also {
             thumbnailRepository.save(ThumbnailEntity(id = id, url = thumbnailUrl, image = it))
         }
-
-    private fun fetchThumbnailFromUrl(id: String, thumbnailUrl: String): ByteArray? {
-        log.debug { "Fetching thumbnail for ID '${id}' from ${thumbnailUrl}" }
-
-        val url: URL = try {
-            URI.create(thumbnailUrl).toURL()
-        } catch (ex: MalformedURLException) {
-            log.error(ex) { "Thumbnail URL for ID '${id}' is not valid: ${thumbnailUrl}" }
-            return null
-        }
-
-        val image: BufferedImage = try {
-            ImageIO.read(url);
-        } catch (ex: IOException) {
-            log.error(ex) { "Failed to read thumbnail for ID '${id}' from ${thumbnailUrl}" }
-            return null
-        }
-
-        val outputStream = ByteArrayOutputStream()
-        try {
-            ImageIO.write(image, "jpg", outputStream)
-        } catch (ex: IOException) {
-            log.error(ex) { "Failed to write thumbnail for ID '${id}' to byte array" }
-            return null
-        }
-
-        return outputStream.toByteArray()
-    }
 }
