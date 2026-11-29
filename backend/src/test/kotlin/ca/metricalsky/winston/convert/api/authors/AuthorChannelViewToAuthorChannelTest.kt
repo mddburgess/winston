@@ -1,7 +1,6 @@
-package ca.metricalsky.winston.convert.api
+package ca.metricalsky.winston.convert.api.authors
 
-import ca.metricalsky.winston.convert.api.authors.toAuthorVideo
-import ca.metricalsky.winston.database.view.AuthorVideoView
+import ca.metricalsky.winston.database.view.AuthorChannelView
 import ca.metricalsky.winston.test.faker.WinstonFaker
 import io.kotest.core.spec.style.WordSpec
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -11,17 +10,17 @@ import io.mockk.mockk
 import java.time.ZoneOffset
 import java.util.concurrent.TimeUnit
 
-class AuthorVideoViewToAuthorVideoTest : WordSpec({
+class AuthorChannelViewToAuthorChannelTest : WordSpec({
 
     val faker = WinstonFaker()
 
-    "AuthorVideoView.toAuthorVideo()" should {
+    "AuthorChannelView.toAuthorChannel()" should {
 
         "convert a view" {
-            val authorVideo = mockk<AuthorVideoView> {
-                every { getVideoId() } returns faker.youtube().video().id()
-                every { getVideoTitle() } returns faker.massEffect().character()
-                every { getVideoThumbnailUrl() } returns faker.internet().url()
+            val authorChannelView = mockk<AuthorChannelView> {
+                every { getChannelTitle() } returns faker.massEffect().character()
+                every { getChannelHandle() } returns faker.youtube().channel().handle()
+                every { getVideoCount() } returns faker.number().numberBetween(0L, 100L)
                 every { getCommentCount() } returns faker.number().numberBetween(0L, 10_000L)
                 every { getReplyCount() } returns faker.number().numberBetween(0L, 10_000L)
                 every { getFirstCommentedAt() } returns faker.timeAndDate().past(7, TimeUnit.DAYS)
@@ -30,10 +29,10 @@ class AuthorVideoViewToAuthorVideoTest : WordSpec({
                     .atOffset(ZoneOffset.UTC)
             }
 
-            authorVideo.toAuthorVideo() shouldNotBeNull {
-                id shouldNotBe null
+            authorChannelView.toAuthorChannel() shouldNotBeNull {
                 title shouldNotBe null
-                thumbnailUrl shouldNotBe null
+                handle shouldNotBe null
+                videoCount shouldNotBe null
                 commentCount shouldNotBe null
                 replyCount shouldNotBe null
                 firstCommentedAt shouldNotBe null
