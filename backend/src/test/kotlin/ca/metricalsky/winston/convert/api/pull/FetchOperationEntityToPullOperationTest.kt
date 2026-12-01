@@ -1,4 +1,4 @@
-package ca.metricalsky.winston.convert.api
+package ca.metricalsky.winston.convert.api.pull
 
 import ca.metricalsky.winston.api.model.PullChannelOperation
 import ca.metricalsky.winston.api.model.PullCommentsOperation
@@ -6,7 +6,6 @@ import ca.metricalsky.winston.api.model.PullOperation.StatusEnum
 import ca.metricalsky.winston.api.model.PullRepliesOperation
 import ca.metricalsky.winston.api.model.PullVideosOperation
 import ca.metricalsky.winston.api.model.PullVideosOperation.RangeEnum
-import ca.metricalsky.winston.convert.api.pull.toPullOperation
 import ca.metricalsky.winston.test.faker.WinstonFaker
 import io.kotest.core.spec.style.WordSpec
 import io.kotest.matchers.shouldBe
