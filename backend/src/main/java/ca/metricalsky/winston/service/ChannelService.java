@@ -1,8 +1,9 @@
 package ca.metricalsky.winston.service;
 
 import ca.metricalsky.winston.api.model.Channel;
-import ca.metricalsky.winston.dao.ChannelDataService;
+import ca.metricalsky.winston.convert.api.channels.ChannelEntityToChannelKt;
 import ca.metricalsky.winston.dao.VideoDataService;
+import ca.metricalsky.winston.database.service.ChannelDataService;
 import ca.metricalsky.winston.exception.ErrorCode;
 import ca.metricalsky.winston.exception.WinstonException;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +20,10 @@ public class ChannelService {
     private final VideoDataService videoDataService;
 
     public List<Channel> getAllChannels(boolean includeArchived) {
-        var channels = channelDataService.getAllChannels(includeArchived);
+        var channels = channelDataService.getAllChannels(includeArchived)
+                .stream()
+                .map(ChannelEntityToChannelKt::toChannel)
+                .toList();
         var videoCounts = videoDataService.countAllVideosByChannelId();
 
         return channels.stream()
@@ -29,9 +33,12 @@ public class ChannelService {
     }
 
     public Channel getChannelByHandle(String handle) {
-        var channel = channelDataService.findChannelByHandle(handle)
-                .orElseThrow(() -> new WinstonException(ErrorCode.CHANNEL_NOT_FOUND));
+        var channelEntity = channelDataService.getChannelByHandle(handle);
+        if (channelEntity == null) {
+            throw new WinstonException(ErrorCode.CHANNEL_NOT_FOUND);
+        }
 
+        var channel = ChannelEntityToChannelKt.toChannel(channelEntity);
         var videoCount = videoDataService.countByChannelId(channel.getId());
         channel.setVideoCount(videoCount);
 

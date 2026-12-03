@@ -1,9 +1,9 @@
 package ca.metricalsky.winston.service.fetch.action;
 
 import ca.metricalsky.winston.api.model.Video;
-import ca.metricalsky.winston.dao.ChannelDataService;
 import ca.metricalsky.winston.dao.VideoDataService;
 import ca.metricalsky.winston.database.entity.fetch.FetchActionEntity;
+import ca.metricalsky.winston.database.service.ChannelDataService;
 import ca.metricalsky.winston.exception.ErrorCode;
 import ca.metricalsky.winston.exception.WinstonException;
 import ca.metricalsky.winston.service.YouTubeService;
@@ -36,8 +36,10 @@ public class FetchVideosFromActivitiesAction implements FetchAction<Video> {
     @Override
     public FetchResult<Video> fetch(FetchActionEntity fetchAction) {
         if (fetchAction.getObjectId().startsWith("@")) {
-            var channel = channelDataService.findChannelByHandle(fetchAction.getObjectId())
-                    .orElseThrow(() -> new WinstonException(ErrorCode.CHANNEL_NOT_PULLED));
+            var channel = channelDataService.getChannelByHandle(fetchAction.getObjectId());
+            if (channel == null) {
+                throw new WinstonException(ErrorCode.CHANNEL_NOT_PULLED);
+            }
             fetchAction.setObjectId(channel.getId());
         }
         var activityListResponse = youTubeService.getActivities(fetchAction);

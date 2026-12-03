@@ -29,33 +29,6 @@ class ChannelDataServiceTest {
     private ConversionService conversionService;
 
     @Test
-    void getAllChannels() {
-        var channelEntity = faker.database().channel().completeEntity();
-        var channel = new Channel();
-
-        when(channelRepository.findAll())
-                .thenReturn(List.of(channelEntity));
-        when(conversionService.convert(channelEntity, Channel.class))
-                .thenReturn(channel);
-
-        var channels = channelDataService.getAllChannels(true);
-
-        assertThat(channels).first()
-                .isSameAs(channel);
-    }
-
-    @Test
-    void getAllChannels_empty() {
-        when(channelRepository.findAll())
-                .thenReturn(List.of());
-
-        var channels = channelDataService.getAllChannels(true);
-
-        assertThat(channels)
-                .isEmpty();
-    }
-
-    @Test
     void findChannelIdByHandle() {
         var channelHandle = faker.youtube().channel().handle();
         var channelId = faker.youtube().channel().id();
@@ -79,35 +52,6 @@ class ChannelDataServiceTest {
         var result = channelDataService.findChannelIdByHandle(channelHandle);
 
         assertThat(result)
-                .isEmpty();
-    }
-
-    @Test
-    void findChannelByHandle() {
-        var channelEntity = faker.database().channel().completeEntity();
-        var channel = new Channel();
-
-        when(channelRepository.findByCustomUrl(channelEntity.getCustomUrl()))
-                .thenReturn(Optional.of(channelEntity));
-        when(conversionService.convert(channelEntity, Channel.class))
-                .thenReturn(channel);
-
-        var result = channelDataService.findChannelByHandle(channelEntity.getCustomUrl());
-
-        assertThat(result)
-                .hasValue(channel);
-    }
-
-    @Test
-    void findChannelByHandle_notFound() {
-        var channelHandle = faker.youtube().channel().handle();
-
-        when(channelRepository.findByCustomUrl(channelHandle))
-                .thenReturn(Optional.empty());
-
-        var channel = channelDataService.findChannelByHandle(channelHandle);
-
-        assertThat(channel)
                 .isEmpty();
     }
 }
