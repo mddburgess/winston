@@ -124,7 +124,7 @@ class YouTubeClientTest(
 
     "getComments()" should {
 
-        val videoId = faker.youtube().videoId()
+        val videoId = faker.youtube().video().id()
 
         "handle a 200 response with comments" {
             wireMock.getCommentThreadsFor(videoId) returnsJson {

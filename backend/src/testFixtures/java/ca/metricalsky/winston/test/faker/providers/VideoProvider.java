@@ -21,7 +21,7 @@ public class VideoProvider
                 .handle(channelHandle);
 
         return new Video()
-                .id(faker.youtube().videoId())
+                .id(faker.youtube().video().id())
                 .channel(channel);
     }
 }

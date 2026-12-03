@@ -14,7 +14,7 @@ class VideoContentRatingEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
-    var id: Long,
+    var id: Long? = null,
 
     @Column(name = "video_id")
     var videoId: String?,

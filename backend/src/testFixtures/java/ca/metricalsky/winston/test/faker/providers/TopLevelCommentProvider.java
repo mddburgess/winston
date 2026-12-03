@@ -21,7 +21,7 @@ public class TopLevelCommentProvider
                 .display(text)
                 .original(text);
         return new TopLevelComment()
-                .videoId(faker.youtube().videoId())
+                .videoId(faker.youtube().video().id())
                 .text(commentText);
     }
 

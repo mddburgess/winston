@@ -22,10 +22,8 @@ public class FetchVideoRepliesOperation implements FetchOperation<Comment> {
     public void fetch(FetchOperationEntity fetchOperation) {
         var videoId = fetchOperation.getObjectId();
         for (var commentId : commentRepository.findIdsMissingRepliesByVideoId(videoId)) {
-            var operationContext = PullOperationContext.builder()
-                    .operation(fetchOperation)
-                    .nextAction(getFirstFetchAction(fetchOperation, commentId))
-                    .build();
+            var operationContext = new PullOperationContext(
+                    fetchOperation, getFirstFetchAction(fetchOperation, commentId), 0, null);
 
             while (operationContext.hasNextAction()) {
                 fetchRepliesActionHandler.fetch(operationContext);

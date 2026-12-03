@@ -22,7 +22,7 @@ public class CommentProvider
                 .display(text)
                 .original(text);
         return new Comment()
-                .videoId(faker.youtube().videoId())
+                .videoId(faker.youtube().video().id())
                 .text(commentText);
     }
 

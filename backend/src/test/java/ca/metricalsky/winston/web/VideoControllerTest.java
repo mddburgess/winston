@@ -115,7 +115,7 @@ class VideoControllerTest {
 
     @Test
     void getVideo_notFound() throws Exception {
-        var videoId = faker.youtube().videoId();
+        var videoId = faker.youtube().video().id();
 
         when(videoDataService.findVideoById(videoId))
                 .thenThrow(new WinstonException(ErrorCode.VIDEO_NOT_FOUND));

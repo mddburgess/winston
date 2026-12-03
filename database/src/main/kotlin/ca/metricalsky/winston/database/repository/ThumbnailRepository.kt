@@ -15,7 +15,7 @@ interface ThumbnailRepository: JpaRepository<ThumbnailEntity, String> {
             LEFT JOIN ThumbnailEntity t ON c.id = t.id
         WHERE c.id = :channelId
     """)
-    fun lookupByChannelId(channelId: String): ThumbnailLookupView
+    fun lookupByChannelId(channelId: String): ThumbnailLookupView?
 
     @Query("""
         SELECT v.thumbnailUrl AS thumbnailUrl, t AS thumbnail
@@ -23,7 +23,7 @@ interface ThumbnailRepository: JpaRepository<ThumbnailEntity, String> {
             LEFT JOIN ThumbnailEntity t ON v.id = t.id
         WHERE v.id = :videoId
     """)
-    fun lookupByVideoId(videoId: String): ThumbnailLookupView
+    fun lookupByVideoId(videoId: String): ThumbnailLookupView?
 
     @Query("""
         SELECT a.profileImageUrl AS thumbnailUrl, t AS thumbnail
@@ -31,5 +31,5 @@ interface ThumbnailRepository: JpaRepository<ThumbnailEntity, String> {
             LEFT JOIN ThumbnailEntity t ON a.id = t.id
         WHERE a.id = :authorId
     """)
-    fun lookupByAuthorId(authorId: String): ThumbnailLookupView
+    fun lookupByAuthorId(authorId: String): ThumbnailLookupView?
 }
