@@ -10,10 +10,13 @@ import org.springframework.transaction.annotation.Transactional
 class ChannelDataService(
     private val channelRepository: ChannelRepository,
 ){
-    fun getAllChannels(includeArchived: Boolean) = when {
+    fun getAllChannels(includeArchived: Boolean): List<ChannelEntity> = when {
         includeArchived -> channelRepository.findAll()
         else -> channelRepository.findAllUnarchived()
     }
+
+    fun getChannelIdByHandle(handle: String): String? =
+        channelRepository.findIdByCustomUrl(handle)
 
     fun getChannelByHandle(handle: String): ChannelEntity? =
         channelRepository.findByCustomUrl(handle).orElse(null)

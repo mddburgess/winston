@@ -20,10 +20,6 @@ public class ChannelDataService {
     private final ChannelRepository channelRepository;
     private final ConversionService conversionService;
 
-    public Optional<String> findChannelIdByHandle(String handle) {
-        return Optional.ofNullable(channelRepository.findIdByCustomUrl(handle));
-    }
-
     public Optional<Channel> saveChannel(ChannelListResponse channelListResponse) {
         return Optional.ofNullable(channelListResponse)
                 .map(ChannelListResponse::getItems)

@@ -5,8 +5,8 @@ import ca.metricalsky.winston.api.model.ListVideosResponse;
 import ca.metricalsky.winston.api.model.ListVideosResponseResults;
 import ca.metricalsky.winston.api.model.Video;
 import ca.metricalsky.winston.config.properties.VideosApiConfig;
-import ca.metricalsky.winston.dao.ChannelDataService;
 import ca.metricalsky.winston.dao.VideoDataService;
+import ca.metricalsky.winston.database.service.ChannelDataService;
 import ca.metricalsky.winston.exception.ErrorCode;
 import ca.metricalsky.winston.exception.WinstonException;
 import lombok.RequiredArgsConstructor;
@@ -28,8 +28,10 @@ public class VideoController implements VideosApi {
     public ResponseEntity<ListVideosResponse> listVideos(String handle, Integer page, Integer size) {
         var pageRequest = PageRequest.of(firstNonNull(page, 0), firstNonNull(size, config.getDefaultPageSize()));
 
-        var channelId = channelDataService.findChannelIdByHandle(handle)
-                .orElseThrow(() -> new WinstonException(ErrorCode.CHANNEL_NOT_FOUND));
+        var channelId = channelDataService.getChannelIdByHandle(handle);
+        if (channelId == null) {
+            throw new WinstonException(ErrorCode.CHANNEL_NOT_FOUND);
+        }
 
         var totalCount = videoDataService.countByChannelId(channelId);
         var videos = videoDataService.listVideosByChannelId(channelId, pageRequest);

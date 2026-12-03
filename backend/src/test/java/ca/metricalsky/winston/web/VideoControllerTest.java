@@ -1,8 +1,8 @@
 package ca.metricalsky.winston.web;
 
 import ca.metricalsky.winston.config.properties.VideosApiConfig;
-import ca.metricalsky.winston.dao.ChannelDataService;
 import ca.metricalsky.winston.dao.VideoDataService;
+import ca.metricalsky.winston.database.service.ChannelDataService;
 import ca.metricalsky.winston.exception.ErrorCode;
 import ca.metricalsky.winston.exception.WinstonException;
 import ca.metricalsky.winston.test.annotations.ControllerTest;
@@ -45,8 +45,8 @@ class VideoControllerTest {
         var channelId = faker.youtube().channel().id();
         var video = faker.video().dto(channelHandle);
 
-        when(channelDataService.findChannelIdByHandle(channelHandle))
-                .thenReturn(Optional.of(channelId));
+        when(channelDataService.getChannelIdByHandle(channelHandle))
+                .thenReturn(channelId);
         when(videoDataService.countByChannelId(channelId))
                 .thenReturn(1);
         when(videoDataService.listVideosByChannelId(channelId, PageRequest.of(0, 10)))
@@ -67,8 +67,8 @@ class VideoControllerTest {
         var channelHandle = faker.youtube().channel().handle();
         var channelId = faker.youtube().channel().id();
 
-        when(channelDataService.findChannelIdByHandle(channelHandle))
-                .thenReturn(Optional.of(channelId));
+        when(channelDataService.getChannelIdByHandle(channelHandle))
+                .thenReturn(channelId);
         when(videoDataService.countByChannelId(channelId))
                 .thenReturn(0);
         when(videoDataService.listVideosByChannelId(channelId, PageRequest.of(0, 10)))
@@ -87,8 +87,8 @@ class VideoControllerTest {
     void listVideos_channelNotFound() throws Exception {
         var channelHandle = faker.youtube().channel().handle();
 
-        when(channelDataService.findChannelIdByHandle(channelHandle))
-                .thenThrow(new WinstonException(ErrorCode.CHANNEL_NOT_FOUND));
+        when(channelDataService.getChannelIdByHandle(channelHandle))
+                .thenReturn(null);
 
         mvc.perform(get("/api/v1/channels/{handle}/videos", channelHandle)).andExpectAll(
                 status().isNotFound(),
