@@ -3,7 +3,6 @@ package ca.metricalsky.winston.service;
 import ca.metricalsky.winston.api.model.Channel;
 import ca.metricalsky.winston.dao.ChannelDataService;
 import ca.metricalsky.winston.dao.VideoDataService;
-import ca.metricalsky.winston.database.repository.channel.ChannelRepository;
 import ca.metricalsky.winston.exception.ErrorCode;
 import ca.metricalsky.winston.exception.WinstonException;
 import lombok.RequiredArgsConstructor;
@@ -17,7 +16,6 @@ import java.util.List;
 public class ChannelService {
 
     private final ChannelDataService channelDataService;
-    private final ChannelRepository channelRepository;
     private final VideoDataService videoDataService;
 
     public List<Channel> getAllChannels(boolean includeArchived) {
@@ -38,11 +36,5 @@ public class ChannelService {
         channel.setVideoCount(videoCount);
 
         return channel;
-    }
-
-    public void requireChannelExists(String channelId) {
-        if (!channelRepository.existsById(channelId)) {
-            throw new WinstonException(ErrorCode.CHANNEL_NOT_FOUND);
-        };
     }
 }
