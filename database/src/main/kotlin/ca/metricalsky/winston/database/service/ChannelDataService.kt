@@ -15,9 +15,9 @@ class ChannelDataService(
         else -> channelRepository.findAllUnarchived()
     }
 
-    fun getChannelIdByHandle(handle: String): String? =
-        channelRepository.findIdByCustomUrl(handle)
-
     fun getChannelByHandle(handle: String): ChannelEntity? =
         channelRepository.findByCustomUrl(handle).orElse(null)
+
+    fun getChannelIdByHandle(handle: String): String? =
+        channelRepository.findIdByCustomUrl(handle)
 }

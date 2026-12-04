@@ -37,16 +37,34 @@ class ChannelDataServiceTest : WordSpec({
         "return a channel from the repository" {
             val handle = faker.channel().handle()
             val channel = faker.channel().minimalEntity()
-            every { channelRepository.findByCustomUrl(any()) } returns Optional.of(channel)
+            every { channelRepository.findByCustomUrl(handle) } returns Optional.of(channel)
 
             channelDataService.getChannelByHandle(handle) shouldBe channel
         }
 
         "return null when the repository returns an empty Optional" {
             val handle = faker.channel().handle()
-            every { channelRepository.findByCustomUrl(any()) } returns Optional.empty()
+            every { channelRepository.findByCustomUrl(handle) } returns Optional.empty()
 
             channelDataService.getChannelByHandle(handle) shouldBe null
+        }
+    }
+
+    "getChannelIdByHandle" should {
+
+        "return a channel ID from the repository" {
+            val handle = faker.channel().handle()
+            val channelId = faker.channel().id()
+            every { channelRepository.findIdByCustomUrl(handle) } returns channelId
+
+            channelDataService.getChannelIdByHandle(handle) shouldBe channelId
+        }
+
+        "return null when the repository returns null" {
+            val handle = faker.channel().handle()
+            every { channelRepository.findIdByCustomUrl(handle) } returns null
+
+            channelDataService.getChannelIdByHandle(handle) shouldBe null
         }
     }
 })
