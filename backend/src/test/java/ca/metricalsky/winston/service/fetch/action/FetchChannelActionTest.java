@@ -1,8 +1,7 @@
 package ca.metricalsky.winston.service.fetch.action;
 
-import ca.metricalsky.winston.api.model.Channel;
-import ca.metricalsky.winston.dao.ChannelDataService;
 import ca.metricalsky.winston.database.entity.fetch.FetchActionEntity;
+import ca.metricalsky.winston.database.service.ChannelDataService;
 import ca.metricalsky.winston.exception.WinstonException;
 import ca.metricalsky.winston.service.YouTubeService;
 import ca.metricalsky.winston.test.faker.WinstonFaker;
@@ -14,11 +13,11 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 
-import java.util.List;
-import java.util.Optional;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.AdditionalAnswers.returnsFirstArg;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -49,9 +48,8 @@ class FetchChannelActionTest {
         when(youTubeService.getChannels(fetchAction))
                 .thenReturn(channelListResponse);
 
-        var channel = new Channel();
-        when(channelDataService.saveChannel(channelListResponse))
-                .thenReturn(Optional.of(channel));
+        when(channelDataService.saveChannel(any()))
+                .thenAnswer(returnsFirstArg());
 
         var fetchResult = fetchChannelAction.fetch(fetchAction);
 
@@ -59,8 +57,9 @@ class FetchChannelActionTest {
                 .isNotNull()
                 .hasFieldOrPropertyWithValue("actionType", fetchAction.getActionType())
                 .hasFieldOrPropertyWithValue("objectId", fetchAction.getObjectId())
-                .hasFieldOrPropertyWithValue("items", List.of(channel))
                 .hasFieldOrPropertyWithValue("nextFetchAction", null);
+        assertThat(fetchResult.items())
+                .hasSize(1);
     }
 
     @Test
@@ -69,12 +68,11 @@ class FetchChannelActionTest {
         when(youTubeService.getChannels(fetchAction))
                 .thenReturn(channelListResponse);
 
-        when(channelDataService.saveChannel(channelListResponse))
-                .thenReturn(Optional.empty());
-
         assertThatThrownBy(() -> fetchChannelAction.fetch(fetchAction))
                 .isExactlyInstanceOf(WinstonException.class)
                 .hasFieldOrPropertyWithValue("status", HttpStatus.NOT_FOUND)
                 .hasMessageEndingWith("The requested channel was not found.");
+
+        verifyNoInteractions(channelDataService);
     }
 }

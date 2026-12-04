@@ -20,4 +20,7 @@ class ChannelDataService(
 
     fun getChannelIdByHandle(handle: String): String? =
         channelRepository.findIdByCustomUrl(handle)
+
+    fun saveChannel(channel: ChannelEntity): ChannelEntity =
+        channelRepository.save(channel)
 }

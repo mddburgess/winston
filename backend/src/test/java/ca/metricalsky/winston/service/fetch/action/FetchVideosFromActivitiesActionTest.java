@@ -1,8 +1,8 @@
 package ca.metricalsky.winston.service.fetch.action;
 
-import ca.metricalsky.winston.dao.ChannelDataService;
 import ca.metricalsky.winston.dao.VideoDataService;
 import ca.metricalsky.winston.database.entity.fetch.FetchActionEntity;
+import ca.metricalsky.winston.database.service.ChannelDataService;
 import ca.metricalsky.winston.service.YouTubeService;
 import ca.metricalsky.winston.test.annotations.UnitTest;
 import ca.metricalsky.winston.test.faker.WinstonFaker;
