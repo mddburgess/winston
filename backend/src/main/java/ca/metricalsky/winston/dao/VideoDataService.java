@@ -2,9 +2,8 @@ package ca.metricalsky.winston.dao;
 
 import ca.metricalsky.winston.api.model.Video;
 import ca.metricalsky.winston.database.entity.video.VideoEntity;
-import ca.metricalsky.winston.database.view.VideoCountView;
-import ca.metricalsky.winston.mappers.api.VideoMapper;
 import ca.metricalsky.winston.database.repository.video.VideoRepository;
+import ca.metricalsky.winston.mappers.api.VideoMapper;
 import com.google.api.services.youtube.model.VideoListResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.convert.ConversionService;
@@ -15,13 +14,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
-import static org.apache.commons.collections4.map.DefaultedMap.defaultedMap;
-
-@Service
+@Service("oldVideoDataService")
 @Transactional
 @RequiredArgsConstructor
 public class VideoDataService {
@@ -39,27 +34,11 @@ public class VideoDataService {
                 .toList();
     }
 
-    public Optional<Video> findVideoById(String id) {
-        return videoRepository.findChannelVideoById(id)
-                .map(videoMapper::toVideo);
-    }
-
     public List<Video> getVideosForAuthor(String authorHandle) {
         return videoRepository.findAllChannelVideosByAuthorDisplayName(authorHandle)
                 .stream()
                 .map(videoMapper::toVideo)
                 .toList();
-    }
-
-    public Integer countByChannelId(String channelId) {
-        return videoRepository.countByChannelId(channelId);
-    }
-
-    public Map<String, Integer> countAllVideosByChannelId() {
-        var counts = videoRepository.countAllGroupByChannelId()
-                .stream()
-                .collect(Collectors.toMap(VideoCountView::getChannelId, VideoCountView::getVideos));
-        return defaultedMap(counts, 0);
     }
 
     public List<Video> saveVideos(VideoListResponse videoListResponse) {

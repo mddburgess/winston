@@ -69,33 +69,6 @@ class VideoDataServiceTest {
     }
 
     @Test
-    void findVideoById() {
-        var channelVideoView = mockChannelVideoView();
-        var videoId = channelVideoView.getVideo().getId();
-
-        when(videoRepository.findChannelVideoById(videoId))
-                .thenReturn(Optional.of(channelVideoView));
-
-        var video = videoDataService.findVideoById(videoId);
-
-        assertThat(video).get()
-                .hasFieldOrPropertyWithValue("id", videoId);
-    }
-
-    @Test
-    void findVideoById_notFound() {
-        var videoId = TestUtils.randomId();
-
-        when(videoRepository.findChannelVideoById(videoId))
-                .thenReturn(Optional.empty());
-
-        var video = videoDataService.findVideoById(videoId);
-
-        assertThat(video)
-                .isEmpty();
-    }
-
-    @Test
     void getVideosForAuthor() {
         var channelVideoView = mockChannelVideoView();
         var videoId = channelVideoView.getVideo().getId();
@@ -123,32 +96,6 @@ class VideoDataServiceTest {
                 .isEmpty();
     }
 
-    @Test
-    void countAllVideosByChannelId() {
-        var videoCountView = mockVideoCountView();
-
-        when(videoRepository.countAllGroupByChannelId())
-                .thenReturn(List.of(videoCountView));
-
-        var videoCounts = videoDataService.countAllVideosByChannelId();
-
-        assertThat(videoCounts)
-                .hasSize(1)
-                .containsEntry(videoCountView.getChannelId(), videoCountView.getVideos());
-
-    }
-
-    @Test
-    void countAllVideosByChannelId_defaultValue() {
-        when(videoRepository.countAllGroupByChannelId())
-                .thenReturn(List.of());
-
-        var videoCounts = videoDataService.countAllVideosByChannelId();
-
-        assertThat(videoCounts.get("defaultValue"))
-                .isEqualTo(0);
-    }
-
     private static VideoEntity buildVideoEntity() {
         var videoEntity = new VideoEntity();
         videoEntity.setId(TestUtils.randomId());
@@ -162,14 +109,5 @@ class VideoDataServiceTest {
         lenient().when(channelVideoView.getVideo())
                 .thenReturn(buildVideoEntity());
         return channelVideoView;
-    }
-
-    private static VideoCountView mockVideoCountView() {
-        var videoCountView = mock(VideoCountView.class);
-        lenient().when(videoCountView.getChannelId())
-                .thenReturn(TestUtils.randomId());
-        lenient().when(videoCountView.getVideos())
-                .thenReturn(1);
-        return videoCountView;
     }
 }

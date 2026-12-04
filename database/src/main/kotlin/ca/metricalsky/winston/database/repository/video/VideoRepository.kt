@@ -25,7 +25,7 @@ interface VideoRepository : JpaRepository<VideoEntity, String> {
             JOIN VideoEntity v ON c.id = v.channelId
         GROUP BY c.id
     """)
-    fun countAllGroupByChannelId(): MutableList<VideoCountView>
+    fun countAllGroupByChannelId(): List<VideoCountView>
 
     @Query("SELECT MAX(v.publishedAt) FROM VideoEntity v WHERE v.channelId = :channelId")
     fun findLastPublishedAtForChannelId(channelId: String): Optional<OffsetDateTime>

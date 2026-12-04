@@ -5,10 +5,11 @@ import ca.metricalsky.winston.api.model.ListVideosResponse;
 import ca.metricalsky.winston.api.model.ListVideosResponseResults;
 import ca.metricalsky.winston.api.model.Video;
 import ca.metricalsky.winston.config.properties.VideosApiConfig;
-import ca.metricalsky.winston.dao.VideoDataService;
 import ca.metricalsky.winston.database.service.ChannelDataService;
+import ca.metricalsky.winston.database.service.VideoDataService;
 import ca.metricalsky.winston.exception.ErrorCode;
 import ca.metricalsky.winston.exception.WinstonException;
+import ca.metricalsky.winston.mappers.api.VideoMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
@@ -22,6 +23,8 @@ public class VideoController implements VideosApi {
 
     private final ChannelDataService channelDataService;
     private final VideoDataService videoDataService;
+    private final ca.metricalsky.winston.dao.VideoDataService oldVideoDataService;
+    private final VideoMapper videoMapper;
     private final VideosApiConfig config;
 
     @Override
@@ -33,8 +36,8 @@ public class VideoController implements VideosApi {
             throw new WinstonException(ErrorCode.CHANNEL_NOT_FOUND);
         }
 
-        var totalCount = videoDataService.countByChannelId(channelId);
-        var videos = videoDataService.listVideosByChannelId(channelId, pageRequest);
+        var totalCount = videoDataService.countVideosByChannelId(channelId);
+        var videos = oldVideoDataService.listVideosByChannelId(channelId, pageRequest);
 
         var response = new ListVideosResponse()
                 .channelHandle(handle)
@@ -48,8 +51,11 @@ public class VideoController implements VideosApi {
 
     @Override
     public ResponseEntity<Video> getVideo(String id) {
-        var video = videoDataService.findVideoById(id)
-                .orElseThrow(() -> new WinstonException(ErrorCode.VIDEO_NOT_FOUND));
+        var videoEntity = videoDataService.getVideoById(id);
+        if (videoEntity == null) {
+            throw new WinstonException(ErrorCode.VIDEO_NOT_FOUND);
+        }
+        var video = videoMapper.toVideo(videoEntity);
 
         return ResponseEntity.ok(video);
     }
