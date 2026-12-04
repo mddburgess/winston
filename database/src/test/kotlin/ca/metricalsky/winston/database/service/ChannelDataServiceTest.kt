@@ -67,4 +67,14 @@ class ChannelDataServiceTest : WordSpec({
             channelDataService.getChannelIdByHandle(handle) shouldBe null
         }
     }
+
+    "saveChannel()" should {
+
+        "save a channel to the repository" {
+            val channel = faker.channel().minimalEntity()
+            every { channelRepository.save(any()) } answers { firstArg() }
+
+            channelDataService.saveChannel(channel) shouldBe channel
+        }
+    }
 })
