@@ -32,7 +32,7 @@ class ChannelDataServiceTest : WordSpec({
         }
     }
 
-    "getChannelByHandle" should {
+    "getChannelByHandle()" should {
 
         "return a channel from the repository" {
             val handle = faker.channel().handle()
@@ -50,7 +50,7 @@ class ChannelDataServiceTest : WordSpec({
         }
     }
 
-    "getChannelIdByHandle" should {
+    "getChannelIdByHandle()" should {
 
         "return a channel ID from the repository" {
             val handle = faker.channel().handle()
