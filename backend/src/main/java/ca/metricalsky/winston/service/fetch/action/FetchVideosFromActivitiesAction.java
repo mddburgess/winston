@@ -1,11 +1,13 @@
 package ca.metricalsky.winston.service.fetch.action;
 
 import ca.metricalsky.winston.api.model.Video;
-import ca.metricalsky.winston.dao.VideoDataService;
+import ca.metricalsky.winston.convert.youtube.VideoToVideoEntityKt;
 import ca.metricalsky.winston.database.entity.fetch.FetchActionEntity;
+import ca.metricalsky.winston.database.repository.video.VideoRepository;
 import ca.metricalsky.winston.database.service.ChannelDataService;
 import ca.metricalsky.winston.exception.ErrorCode;
 import ca.metricalsky.winston.exception.WinstonException;
+import ca.metricalsky.winston.mappers.api.VideoMapper;
 import ca.metricalsky.winston.service.YouTubeService;
 import ca.metricalsky.winston.service.fetch.FetchResult;
 import com.google.api.services.youtube.model.Activity;
@@ -13,6 +15,7 @@ import com.google.api.services.youtube.model.ActivityContentDetails;
 import com.google.api.services.youtube.model.ActivityContentDetailsUpload;
 import com.google.api.services.youtube.model.ActivityListResponse;
 import com.google.api.services.youtube.model.ActivitySnippet;
+import com.google.api.services.youtube.model.VideoListResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.convert.ConversionService;
 import org.springframework.stereotype.Service;
@@ -20,6 +23,7 @@ import org.springframework.stereotype.Service;
 import java.time.OffsetDateTime;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -30,7 +34,8 @@ public class FetchVideosFromActivitiesAction implements FetchAction<Video> {
 
     private final ChannelDataService channelDataService;
     private final ConversionService conversionService;
-    private final VideoDataService videoDataService;
+    private final VideoMapper videoMapper;
+    private final VideoRepository videoRepository;
     private final YouTubeService youTubeService;
 
     @Override
@@ -58,7 +63,7 @@ public class FetchVideosFromActivitiesAction implements FetchAction<Video> {
         }
 
         var videosResponse = youTubeService.getVideos(fetchAction.getId(), videoIds);
-        var videos = videoDataService.saveVideos(videosResponse);
+        var videos = saveVideos(videosResponse);
 
         return new FetchResult<>(fetchAction, videos, nextFetchAction);
     }
@@ -95,5 +100,20 @@ public class FetchVideosFromActivitiesAction implements FetchAction<Video> {
         nextFetchAction.setPublishedAfter(fetchAction.getPublishedAfter());
         nextFetchAction.setPublishedBefore(nextPublishedBefore);
         return nextFetchAction;
+    }
+
+    public List<Video> saveVideos(VideoListResponse videoListResponse) {
+        var videoEntities = Optional.ofNullable(videoListResponse)
+                .map(VideoListResponse::getItems)
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(VideoToVideoEntityKt::toVideoEntity)
+                .toList();
+
+        videoEntities = videoRepository.saveAll(videoEntities);
+
+        return videoEntities.stream()
+                .map(videoMapper::toVideo)
+                .toList();
     }
 }

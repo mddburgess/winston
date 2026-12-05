@@ -23,7 +23,6 @@ public class VideoController implements VideosApi {
 
     private final ChannelDataService channelDataService;
     private final VideoDataService videoDataService;
-    private final ca.metricalsky.winston.dao.VideoDataService oldVideoDataService;
     private final VideoMapper videoMapper;
     private final VideosApiConfig config;
 
