@@ -37,7 +37,10 @@ public class VideoController implements VideosApi {
         }
 
         var totalCount = videoDataService.countVideosByChannelId(channelId);
-        var videos = oldVideoDataService.listVideosByChannelId(channelId, pageRequest);
+        var videos = videoDataService.getVideosPageByChannelId(channelId, pageRequest)
+                .stream()
+                .map(videoMapper::toVideo)
+                .toList();
 
         var response = new ListVideosResponse()
                 .channelHandle(handle)

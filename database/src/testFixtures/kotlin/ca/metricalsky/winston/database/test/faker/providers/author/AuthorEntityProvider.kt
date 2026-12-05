@@ -8,6 +8,8 @@ class AuthorEntityProvider(faker: DatabaseFaker) : AbstractProvider<DatabaseFake
 
     fun id(): String = faker.regexify("UC[A-Za-z0-9_-]{22}")
 
+    fun handle(): String = "@" + faker.word().noun()
+
     fun minimalEntity() = AuthorEntity(
         id = id(),
     )

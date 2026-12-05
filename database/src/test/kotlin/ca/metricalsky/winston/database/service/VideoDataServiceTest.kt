@@ -2,12 +2,14 @@ package ca.metricalsky.winston.database.service
 
 import ca.metricalsky.winston.database.repository.video.VideoRepository
 import ca.metricalsky.winston.database.test.faker.DatabaseFaker
+import ca.metricalsky.winston.database.view.ChannelVideoView
 import ca.metricalsky.winston.database.view.VideoCountView
 import io.kotest.core.spec.style.WordSpec
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
+import org.springframework.data.domain.PageRequest
 import java.util.Optional
 
 class VideoDataServiceTest : WordSpec({
@@ -59,6 +61,44 @@ class VideoDataServiceTest : WordSpec({
             every { videoRepository.findById(videoId) } returns Optional.empty()
 
             videoDataService.getVideoById(videoId) shouldBe null
+        }
+    }
+
+    "getVideosByAuthorHandle()" should {
+
+        "return a list of channel video views from the repository" {
+            val authorHandle = faker.author().handle()
+            val channelVideoView = mockk<ChannelVideoView>()
+            every { videoRepository.findAllChannelVideosByAuthorDisplayName(authorHandle) } returns listOf(
+                channelVideoView
+            )
+
+            videoDataService.getVideosByAuthorHandle(authorHandle) shouldBe listOf(channelVideoView)
+        }
+
+        "return an empty list when the repository returns an empty list" {
+            val authorHandle = faker.author().handle()
+            every { videoRepository.findAllChannelVideosByAuthorDisplayName(authorHandle) } returns emptyList()
+
+            videoDataService.getVideosByAuthorHandle(authorHandle) shouldBe emptyList()
+        }
+    }
+
+    "getVideoPageByChannelId()" should {
+
+        "return a list of channels from the repository" {
+            val channelId = faker.channel().id()
+            val video = faker.video().minimalEntity()
+            every { videoRepository.findPageByChannelId(channelId, any()) } returns listOf(video)
+
+            videoDataService.getVideosPageByChannelId(channelId, PageRequest.ofSize(10)) shouldBe listOf(video)
+        }
+
+        "return an empty list when the repository returns an empty list" {
+            val channelId = faker.channel().id()
+            every { videoRepository.findPageByChannelId(channelId, any()) } returns emptyList()
+
+            videoDataService.getVideosPageByChannelId(channelId, PageRequest.ofSize(10)) shouldBe emptyList()
         }
     }
 })
