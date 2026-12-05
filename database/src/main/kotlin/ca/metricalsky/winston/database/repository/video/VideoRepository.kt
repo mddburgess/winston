@@ -17,7 +17,7 @@ interface VideoRepository : JpaRepository<VideoEntity, String> {
     fun countByChannelId(channelId: String): Int
 
     @EntityGraph(attributePaths = ["comments"])
-    fun findPageByChannelId(channelId: String, pageable: Pageable): MutableList<VideoEntity>
+    fun findPageByChannelId(channelId: String, pageable: Pageable): List<VideoEntity>
 
     @Query("""
         SELECT c.id AS channelId, COUNT(v.id) AS videos
@@ -25,7 +25,7 @@ interface VideoRepository : JpaRepository<VideoEntity, String> {
             JOIN VideoEntity v ON c.id = v.channelId
         GROUP BY c.id
     """)
-    fun countAllGroupByChannelId(): MutableList<VideoCountView>
+    fun countAllGroupByChannelId(): List<VideoCountView>
 
     @Query("SELECT MAX(v.publishedAt) FROM VideoEntity v WHERE v.channelId = :channelId")
     fun findLastPublishedAtForChannelId(channelId: String): Optional<OffsetDateTime>
@@ -46,5 +46,5 @@ interface VideoRepository : JpaRepository<VideoEntity, String> {
         ORDER BY v.publishedAt DESC
     """)
     @EntityGraph(attributePaths = ["comments"])
-    fun findAllChannelVideosByAuthorDisplayName(authorDisplayName: String): MutableList<ChannelVideoView>
+    fun findAllChannelVideosByAuthorDisplayName(authorDisplayName: String): List<ChannelVideoView>
 }

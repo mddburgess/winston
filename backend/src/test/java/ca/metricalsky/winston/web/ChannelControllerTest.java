@@ -1,7 +1,8 @@
 package ca.metricalsky.winston.web;
 
 import ca.metricalsky.winston.api.model.Channel;
-import ca.metricalsky.winston.dao.ChannelDataService;
+import ca.metricalsky.winston.database.repository.channel.ChannelPropertiesRepository;
+import ca.metricalsky.winston.database.service.ChannelDataService;
 import ca.metricalsky.winston.exception.ErrorCode;
 import ca.metricalsky.winston.exception.WinstonException;
 import ca.metricalsky.winston.service.ChannelService;
@@ -32,6 +33,8 @@ class ChannelControllerTest {
     private ChannelDataService channelDataService;
     @MockitoBean
     private ChannelService channelService;
+    @MockitoBean
+    private ChannelPropertiesRepository channelPropertiesRepository;
 
     @Test
     void list() throws Exception {

@@ -9,9 +9,10 @@ import ca.metricalsky.winston.api.model.ListVideosResponseResults;
 import ca.metricalsky.winston.api.model.PatchOperation;
 import ca.metricalsky.winston.config.properties.AuthorsApiConfig;
 import ca.metricalsky.winston.dao.AuthorDataService;
-import ca.metricalsky.winston.dao.VideoDataService;
+import ca.metricalsky.winston.database.service.VideoDataService;
 import ca.metricalsky.winston.exception.ErrorCode;
 import ca.metricalsky.winston.exception.WinstonException;
+import ca.metricalsky.winston.mappers.api.VideoMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
@@ -27,6 +28,7 @@ public class AuthorController implements AuthorsApi {
 
     private final AuthorDataService authorDataService;
     private final VideoDataService videoDataService;
+    private final VideoMapper videoMapper;
     private final AuthorsApiConfig config;
 
     @Override
@@ -49,7 +51,10 @@ public class AuthorController implements AuthorsApi {
     public ResponseEntity<GetAuthorResponse> getAuthor(String handle) {
         var author = authorDataService.findAuthorByHandle(handle)
                 .orElseThrow(() -> new WinstonException(ErrorCode.AUTHOR_NOT_FOUND));
-        var videos = videoDataService.getVideosForAuthor(handle);
+        var videos = videoDataService.getVideosByAuthorHandle(handle)
+                .stream()
+                .map(videoMapper::toVideo)
+                .toList();
         var response = new GetAuthorResponse()
                 .author(author)
                 .videos(videos);

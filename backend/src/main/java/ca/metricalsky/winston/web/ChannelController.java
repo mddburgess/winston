@@ -5,7 +5,10 @@ import ca.metricalsky.winston.api.model.Channel;
 import ca.metricalsky.winston.api.model.ChannelProperties;
 import ca.metricalsky.winston.api.model.ListChannelsResponse;
 import ca.metricalsky.winston.api.model.PatchOperation;
-import ca.metricalsky.winston.dao.ChannelDataService;
+import ca.metricalsky.winston.convert.api.channels.ChannelEntityToChannelKt;
+import ca.metricalsky.winston.database.entity.channel.ChannelPropertiesEntity;
+import ca.metricalsky.winston.database.repository.channel.ChannelPropertiesRepository;
+import ca.metricalsky.winston.database.service.ChannelDataService;
 import ca.metricalsky.winston.exception.ErrorCode;
 import ca.metricalsky.winston.exception.WinstonException;
 import ca.metricalsky.winston.service.ChannelService;
@@ -22,6 +25,7 @@ import java.util.List;
 public class ChannelController implements ChannelsApi {
 
     private final ChannelDataService channelDataService;
+    private final ChannelPropertiesRepository channelPropertiesRepository;
     private final ChannelService channelService;
     private final JsonPatchUtils jsonPatchUtils;
 
@@ -46,14 +50,17 @@ public class ChannelController implements ChannelsApi {
             String handle,
             List<PatchOperation> patchOperations
     ) {
-        var channel = channelDataService.findChannelByHandle(handle)
-                .orElseThrow(() -> new WinstonException(ErrorCode.CHANNEL_NOT_FOUND));
-
+        var channelEntity = channelDataService.getChannelByHandle(handle);
+        if (channelEntity == null) {
+            throw new WinstonException(ErrorCode.CHANNEL_NOT_FOUND);
+        }
+        var channel = ChannelEntityToChannelKt.toChannel(channelEntity);
         var channelProperties = channel.getProperties();
         var patchedChannelProperties = jsonPatchUtils.applyPatch(channelProperties, patchOperations);
         channel.setProperties(patchedChannelProperties);
 
-        channelDataService.saveChannelProperties(channel);
+        var channelPropertiesEntity = new ChannelPropertiesEntity(channel.getId(), channel.getProperties().getArchived());
+        channelPropertiesRepository.save(channelPropertiesEntity);
 
         return ResponseEntity.ok(patchedChannelProperties);
     }

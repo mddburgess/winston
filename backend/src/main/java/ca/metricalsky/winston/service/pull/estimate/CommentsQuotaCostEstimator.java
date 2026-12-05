@@ -3,10 +3,13 @@ package ca.metricalsky.winston.service.pull.estimate;
 import ca.metricalsky.winston.api.model.PullCommentsOperation;
 import ca.metricalsky.winston.api.model.Video;
 import ca.metricalsky.winston.api.model.VideoDetails;
-import ca.metricalsky.winston.dao.VideoDataService;
+import ca.metricalsky.winston.database.service.VideoDataService;
+import ca.metricalsky.winston.mappers.api.VideoMapper;
 import ca.metricalsky.winston.service.pull.PullStatisticsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -14,10 +17,12 @@ public class CommentsQuotaCostEstimator implements QuotaCostEstimator<PullCommen
 
     private final PullStatisticsService pullStatisticsService;
     private final VideoDataService videoDataService;
+    private final VideoMapper videoMapper;
 
     @Override
     public int estimateQuotaCost(PullCommentsOperation operation) {
-        var commentCount = videoDataService.findVideoById(operation.getVideoId())
+        var commentCount = Optional.of(videoDataService.getVideoById(operation.getVideoId()))
+                .map(videoMapper::toVideo)
                 .map(Video::getDetails)
                 .map(VideoDetails::getCommentCount)
                 .map(this::estimateTopLevelCommentCount)

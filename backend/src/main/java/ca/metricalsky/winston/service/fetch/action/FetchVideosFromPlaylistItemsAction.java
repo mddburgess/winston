@@ -1,20 +1,24 @@
 package ca.metricalsky.winston.service.fetch.action;
 
 import ca.metricalsky.winston.api.model.Video;
-import ca.metricalsky.winston.dao.ChannelDataService;
-import ca.metricalsky.winston.dao.VideoDataService;
+import ca.metricalsky.winston.convert.youtube.VideoToVideoEntityKt;
 import ca.metricalsky.winston.database.entity.fetch.FetchActionEntity;
+import ca.metricalsky.winston.database.repository.video.VideoRepository;
+import ca.metricalsky.winston.database.service.ChannelDataService;
 import ca.metricalsky.winston.exception.ErrorCode;
 import ca.metricalsky.winston.exception.WinstonException;
+import ca.metricalsky.winston.mappers.api.VideoMapper;
 import ca.metricalsky.winston.service.YouTubeService;
 import ca.metricalsky.winston.service.fetch.FetchResult;
 import com.google.api.services.youtube.model.PlaylistItem;
 import com.google.api.services.youtube.model.PlaylistItemContentDetails;
 import com.google.api.services.youtube.model.PlaylistItemListResponse;
+import com.google.api.services.youtube.model.VideoListResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -22,14 +26,17 @@ import java.util.Optional;
 public class FetchVideosFromPlaylistItemsAction implements FetchAction<Video> {
 
     private final ChannelDataService channelDataService;
-    private final VideoDataService videoDataService;
+    private final VideoMapper videoMapper;
+    private final VideoRepository videoRepository;
     private final YouTubeService youTubeService;
 
     @Override
     public FetchResult<Video> fetch(FetchActionEntity fetchAction) {
         if (fetchAction.getObjectId().startsWith("@")) {
-            var channel = channelDataService.findChannelByHandle(fetchAction.getObjectId())
-                    .orElseThrow(() -> new WinstonException(ErrorCode.CHANNEL_NOT_PULLED));
+            var channel = channelDataService.getChannelByHandle(fetchAction.getObjectId());
+            if (channel == null) {
+                throw new WinstonException(ErrorCode.CHANNEL_NOT_PULLED);
+            }
             fetchAction.setObjectId(channel.getId());
         }
 
@@ -47,7 +54,7 @@ public class FetchVideosFromPlaylistItemsAction implements FetchAction<Video> {
         }
 
         var videosResponse = youTubeService.getVideos(fetchAction.getId(), videoIds);
-        var videos = videoDataService.saveVideos(videosResponse);
+        var videos = saveVideos(videosResponse);
 
         return new FetchResult<>(fetchAction, videos, nextFetchAction);
     }
@@ -67,5 +74,20 @@ public class FetchVideosFromPlaylistItemsAction implements FetchAction<Video> {
         nextFetchAction.setObjectId(fetchAction.getObjectId());
         nextFetchAction.setPageToken(nextPageToken);
         return nextFetchAction;
+    }
+
+    public List<Video> saveVideos(VideoListResponse videoListResponse) {
+        var videoEntities = Optional.ofNullable(videoListResponse)
+                .map(VideoListResponse::getItems)
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(VideoToVideoEntityKt::toVideoEntity)
+                .toList();
+
+        videoEntities = videoRepository.saveAll(videoEntities);
+
+        return videoEntities.stream()
+                .map(videoMapper::toVideo)
+                .toList();
     }
 }

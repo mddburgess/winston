@@ -30,6 +30,7 @@ dependencies {
 
     testImplementation(kotlin("test"))
     testImplementation(libs.bundles.kotest)
+    testImplementation(libs.springmockk)
 }
 
 allOpen {
